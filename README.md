@@ -64,6 +64,9 @@ Group entries by type, or by group and then type, and insert a release into
 `CHANGELOG.md` using the current date in the configured timezone (UTC by default).
 Deletes the source entries afterward; does nothing when there are no entries.
 
+Run `clg release v1.2.0 --preview` to print the release that would be added
+to `CHANGELOG.md` without changing any files or deleting entries.
+
 A non-empty insertion marker must already exist. Use `--marker ""` (or configure
 an empty marker) to prepend releases without a marker. Override the configured
 marker with `-m, --marker` or the timezone with `-t, --timezone`. Issue references can be

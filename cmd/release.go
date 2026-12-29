@@ -11,6 +11,7 @@ import (
 )
 
 type releaseCmdState struct {
+	preview            bool
 	marker             string
 	timezone           string
 	issueDisplayPrefix string
@@ -61,6 +62,13 @@ func NewReleaseCmd(app *App) *cobra.Command {
 		"issue pattern",
 	)
 
+	releaseCmd.Flags().BoolVar(
+		&state.preview,
+		"preview",
+		false,
+		"print the release without writing it or removing entries",
+	)
+
 	return releaseCmd
 }
 
@@ -95,6 +103,15 @@ func addRelease(app *App, args []string, state *releaseCmdState) error {
 	)
 	if err != nil {
 		return err
+	}
+
+	if state.preview {
+		md, err := release.Markdown()
+		if err != nil {
+			return err
+		}
+
+		return output.PrintSuccess(md)
 	}
 
 	changelogFile := changelog.NewChangelogFile(app.rootDir, state.marker)
