@@ -105,6 +105,8 @@ func addRelease(app *App, args []string, state *releaseCmdState) error {
 		return err
 	}
 
+	release = release.WithListStyle(app.config.Markdown.ListStyle)
+
 	if state.preview {
 		md, err := release.Markdown()
 		if err != nil {

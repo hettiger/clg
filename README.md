@@ -99,6 +99,10 @@ are ignored, except that an empty `CLG_AUTHOR` disables attribution.
 Set `timezone` to an IANA location name such as `America/New_York`; it defaults
 to `UTC`.
 
+Set `markdown.listStyle` to `-` (default), `*`, or `+` to choose the bullet for
+release entries. Quote the marker in YAML, e.g. `markdown: {listStyle: "*"}`.
+The same marker is used by `release --preview` and `release`.
+
 The default marker, timezone, and change types are:
 
 ```yaml
