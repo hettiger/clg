@@ -8,10 +8,10 @@ import (
 )
 
 type Release struct {
-	listStyle          string
 	tag                string
 	time               time.Time
 	sections           []section
+	markdownListStyle  string
 	issueDisplayPrefix string
 	issuePattern       string
 }
@@ -22,6 +22,7 @@ func NewRelease(
 	releaseTime time.Time,
 	groups map[string]string,
 	types map[string]string,
+	markdownListStyle string,
 	issueDisplayPrefix string,
 	issuePattern string,
 ) (Release, error) {
@@ -32,10 +33,10 @@ func NewRelease(
 	}
 
 	release := Release{
-		listStyle:          "-",
 		tag:                tag,
 		time:               releaseTime,
 		sections:           sections,
+		markdownListStyle:  markdownListStyle,
 		issueDisplayPrefix: issueDisplayPrefix,
 		issuePattern:       issuePattern,
 	}
@@ -47,16 +48,6 @@ func NewRelease(
 	}
 
 	return release, nil
-}
-
-// WithListStyle returns a copy using the specified Markdown bullet.
-// Unrecognized markers keep the current bullet.
-func (r Release) WithListStyle(style string) Release {
-	switch style {
-	case "-", "+", "*":
-		r.listStyle = style
-	}
-	return r
 }
 
 func (r Release) Markdown() (string, error) {
@@ -150,7 +141,7 @@ func (r Release) renderTypeSectionsMarkdown(
 				meta = ""
 			}
 
-			if _, err := fmt.Fprintf(result, "\n%s %s%s", r.listStyle, e.Title, meta); err != nil {
+			if _, err := fmt.Fprintf(result, "\n%s %s%s", r.markdownListStyle, e.Title, meta); err != nil {
 				return err
 			}
 		}

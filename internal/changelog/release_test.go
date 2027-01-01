@@ -8,19 +8,18 @@ import (
 	"time"
 
 	"github.com/hettiger/clg/internal/changelog"
+	"github.com/hettiger/clg/internal/config"
 	"github.com/hettiger/clg/internal/testdata"
 	"github.com/stretchr/testify/require"
 )
 
 func TestNewRelease(t *testing.T) {
 	tests := []struct {
-		name               string
-		groups             map[string]string
-		types              map[string]string
-		entries            []changelog.ChangelogEntry
-		issueDisplayPrefix string
-		issuePattern       string
-		wantErrMsg         string
+		name       string
+		groups     map[string]string
+		types      map[string]string
+		entries    []changelog.ChangelogEntry
+		wantErrMsg string
 	}{
 		{
 			name:       "empty sections",
@@ -107,6 +106,8 @@ func TestNewRelease(t *testing.T) {
 			wantErrMsg: `missing entry group`,
 		},
 	}
+	config, err := config.Load(t.TempDir(), t.TempDir())
+	require.NoError(t, err)
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
@@ -118,8 +119,9 @@ func TestNewRelease(t *testing.T) {
 				time.Now(),
 				tt.groups,
 				tt.types,
-				tt.issueDisplayPrefix,
-				tt.issuePattern,
+				config.Markdown.ListStyle,
+				config.Issue.DisplayPrefix,
+				config.Issue.Pattern,
 			)
 
 			if tt.wantErrMsg != "" {
@@ -142,6 +144,7 @@ func TestReleaseMarkdown(t *testing.T) {
 		entries            []changelog.ChangelogEntry
 		groups             map[string]string
 		types              map[string]string
+		markdownListStyle  string
 		issueDisplayPrefix string
 		issuePattern       string
 		time               time.Time
@@ -158,9 +161,10 @@ func TestReleaseMarkdown(t *testing.T) {
 					Branch: "fake-branch",
 				},
 			},
-			types:       testdata.Types(),
-			time:        time.Date(2026, 9, 13, 0, 0, 0, 0, time.UTC),
-			wantFixture: "release_single_change.md",
+			types:             testdata.Types(),
+			markdownListStyle: "-",
+			time:              time.Date(2026, 9, 13, 0, 0, 0, 0, time.UTC),
+			wantFixture:       "release_single_change.md",
 		},
 		{
 			name: "multiple changes",
@@ -177,9 +181,30 @@ func TestReleaseMarkdown(t *testing.T) {
 					Branch: "fake-branch",
 				},
 			},
-			types:       testdata.Types(),
-			time:        time.Date(2026, 9, 13, 0, 0, 0, 0, time.UTC),
-			wantFixture: "release_multiple_changes.md",
+			types:             testdata.Types(),
+			markdownListStyle: "-",
+			time:              time.Date(2026, 9, 13, 0, 0, 0, 0, time.UTC),
+			wantFixture:       "release_multiple_changes.md",
+		},
+		{
+			name: "list style",
+			tag:  "v0.1.0",
+			entries: []changelog.ChangelogEntry{
+				{
+					Type:   "changed",
+					Title:  "First Change",
+					Branch: "fake-branch",
+				},
+				{
+					Type:   "changed",
+					Title:  "Second Change",
+					Branch: "fake-branch",
+				},
+			},
+			types:             testdata.Types(),
+			markdownListStyle: "*",
+			time:              time.Date(2026, 9, 13, 0, 0, 0, 0, time.UTC),
+			wantFixture:       "release_markdown_list_style.md",
 		},
 		{
 			name: "type sections",
@@ -201,9 +226,10 @@ func TestReleaseMarkdown(t *testing.T) {
 					Branch: "fake-branch",
 				},
 			},
-			types:       testdata.Types(),
-			time:        time.Date(2026, 9, 13, 0, 0, 0, 0, time.UTC),
-			wantFixture: "release_type_sections.md",
+			types:             testdata.Types(),
+			markdownListStyle: "-",
+			time:              time.Date(2026, 9, 13, 0, 0, 0, 0, time.UTC),
+			wantFixture:       "release_type_sections.md",
 		},
 		{
 			name:        "empty",
@@ -242,10 +268,11 @@ func TestReleaseMarkdown(t *testing.T) {
 					Branch: "fake-branch",
 				},
 			},
-			groups:      testdata.Groups(),
-			types:       testdata.Types(),
-			time:        time.Date(2026, 9, 13, 0, 0, 0, 0, time.UTC),
-			wantFixture: "release_groups.md",
+			groups:            testdata.Groups(),
+			types:             testdata.Types(),
+			markdownListStyle: "-",
+			time:              time.Date(2026, 9, 13, 0, 0, 0, 0, time.UTC),
+			wantFixture:       "release_groups.md",
 		},
 
 		{
@@ -259,10 +286,11 @@ func TestReleaseMarkdown(t *testing.T) {
 					Branch: "fake-branch",
 				},
 			},
-			groups:      testdata.Groups(),
-			types:       testdata.Types(),
-			time:        time.Date(2026, 9, 13, 0, 0, 0, 0, time.UTC),
-			wantFixture: "release_groups_single_change.md",
+			groups:            testdata.Groups(),
+			types:             testdata.Types(),
+			markdownListStyle: "-",
+			time:              time.Date(2026, 9, 13, 0, 0, 0, 0, time.UTC),
+			wantFixture:       "release_groups_single_change.md",
 		},
 
 		{
@@ -276,9 +304,10 @@ func TestReleaseMarkdown(t *testing.T) {
 					Author: "Fake Author",
 				},
 			},
-			types:       testdata.Types(),
-			time:        time.Date(2026, 9, 13, 0, 0, 0, 0, time.UTC),
-			wantFixture: "release_single_change_author.md",
+			types:             testdata.Types(),
+			markdownListStyle: "-",
+			time:              time.Date(2026, 9, 13, 0, 0, 0, 0, time.UTC),
+			wantFixture:       "release_single_change_author.md",
 		},
 
 		{
@@ -293,10 +322,11 @@ func TestReleaseMarkdown(t *testing.T) {
 					Author: "[Fake Author](https://github.com/fake-author)",
 				},
 			},
-			groups:      testdata.Groups(),
-			types:       testdata.Types(),
-			time:        time.Date(2026, 9, 13, 0, 0, 0, 0, time.UTC),
-			wantFixture: "release_groups_single_change_author.md",
+			groups:            testdata.Groups(),
+			types:             testdata.Types(),
+			markdownListStyle: "-",
+			time:              time.Date(2026, 9, 13, 0, 0, 0, 0, time.UTC),
+			wantFixture:       "release_groups_single_change_author.md",
 		},
 
 		{
@@ -310,6 +340,7 @@ func TestReleaseMarkdown(t *testing.T) {
 				},
 			},
 			types:              testdata.Types(),
+			markdownListStyle:  "-",
 			issueDisplayPrefix: "#",
 			issuePattern:       "^feature/(\\d+)-",
 			time:               time.Date(2026, 9, 13, 0, 0, 0, 0, time.UTC),
@@ -330,6 +361,7 @@ func TestReleaseMarkdown(t *testing.T) {
 			},
 			groups:             testdata.Groups(),
 			types:              testdata.Types(),
+			markdownListStyle:  "-",
 			issueDisplayPrefix: "#",
 			issuePattern:       "^feature/(\\d+)-",
 			time:               time.Date(2026, 9, 13, 0, 0, 0, 0, time.UTC),
@@ -348,6 +380,7 @@ func TestReleaseMarkdown(t *testing.T) {
 				},
 			},
 			types:              testdata.Types(),
+			markdownListStyle:  "-",
 			issueDisplayPrefix: "#",
 			issuePattern:       "^feature/(\\d+)-",
 			time:               time.Date(2026, 9, 13, 0, 0, 0, 0, time.UTC),
@@ -399,6 +432,7 @@ func TestReleaseMarkdown(t *testing.T) {
 				},
 			},
 			types:              testdata.Types(),
+			markdownListStyle:  "-",
 			issueDisplayPrefix: "",
 			issuePattern:       "",
 			time:               time.Date(2026, 9, 13, 0, 0, 0, 0, time.UTC),
@@ -415,6 +449,7 @@ func TestReleaseMarkdown(t *testing.T) {
 				tt.time,
 				tt.groups,
 				tt.types,
+				tt.markdownListStyle,
 				tt.issueDisplayPrefix,
 				tt.issuePattern,
 			)

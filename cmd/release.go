@@ -14,6 +14,7 @@ type releaseCmdState struct {
 	preview            bool
 	marker             string
 	timezone           string
+	markdownListStyle  string
 	issueDisplayPrefix string
 	issuePattern       string
 }
@@ -52,6 +53,14 @@ func NewReleaseCmd(app *App) *cobra.Command {
 		"p",
 		app.config.Issue.DisplayPrefix,
 		"issue display prefix",
+	)
+
+	releaseCmd.Flags().StringVarP(
+		&state.markdownListStyle,
+		"markdown-list-style",
+		"l",
+		app.config.Markdown.ListStyle,
+		"markdown list style",
 	)
 
 	releaseCmd.Flags().StringVarP(
@@ -98,14 +107,13 @@ func addRelease(app *App, args []string, state *releaseCmdState) error {
 		app.now().In(location),
 		app.config.Groups,
 		app.config.Types,
+		state.markdownListStyle,
 		state.issueDisplayPrefix,
 		state.issuePattern,
 	)
 	if err != nil {
 		return err
 	}
-
-	release = release.WithListStyle(app.config.Markdown.ListStyle)
 
 	if state.preview {
 		md, err := release.Markdown()
