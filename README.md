@@ -99,10 +99,6 @@ are ignored, except that an empty `CLG_AUTHOR` disables attribution.
 Set `timezone` to an IANA location name such as `America/New_York`; it defaults
 to `UTC`.
 
-Set `markdown.listStyle` to `-` (default), `*`, or `+` to choose the bullet for
-release entries. Quote the marker in YAML, e.g. `markdown: {listStyle: "*"}`.
-The same marker is used by `release --preview` and `release`.
-
 The default marker, timezone, and change types are:
 
 ```yaml
@@ -149,6 +145,15 @@ for one entry. Git lookup is best-effort; missing authors are silently omitted.
 Releases append the recorded author in parentheses, verbatim, after any issue
 reference. Markdown is not escaped and links are not validated. Attribution
 comes from the entry, not the configuration at release time.
+
+### List style
+
+Customize the default Markdown list style `"-"` via:
+
+```yaml
+markdown:
+  listStyle: "*"
+```
 
 ### Issue references
 
