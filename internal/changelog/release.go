@@ -11,6 +11,7 @@ type Release struct {
 	tag                string
 	time               time.Time
 	sections           []section
+	markdownListStyle  string
 	issueDisplayPrefix string
 	issuePattern       string
 }
@@ -21,6 +22,7 @@ func NewRelease(
 	releaseTime time.Time,
 	groups map[string]string,
 	types map[string]string,
+	markdownListStyle string,
 	issueDisplayPrefix string,
 	issuePattern string,
 ) (Release, error) {
@@ -34,6 +36,7 @@ func NewRelease(
 		tag:                tag,
 		time:               releaseTime,
 		sections:           sections,
+		markdownListStyle:  markdownListStyle,
 		issueDisplayPrefix: issueDisplayPrefix,
 		issuePattern:       issuePattern,
 	}
@@ -138,7 +141,7 @@ func (r Release) renderTypeSectionsMarkdown(
 				meta = ""
 			}
 
-			if _, err := fmt.Fprintf(result, "\n- %s%s", e.Title, meta); err != nil {
+			if _, err := fmt.Fprintf(result, "\n%s %s%s", r.markdownListStyle, e.Title, meta); err != nil {
 				return err
 			}
 		}

@@ -146,6 +146,15 @@ Releases append the recorded author in parentheses, verbatim, after any issue
 reference. Markdown is not escaped and links are not validated. Attribution
 comes from the entry, not the configuration at release time.
 
+### List style
+
+Customize the default Markdown list style `"-"` via:
+
+```yaml
+markdown:
+  listStyle: "*"
+```
+
 ### Issue references
 
 Releases extract issue numbers from recorded branch names. By default,
